@@ -208,7 +208,7 @@ contract LendingProtocol is ReentrancyGuard, Ownable, Pausable, EIP712 {
      * @param token Token address.
      */
     modifier marketIsActive(address token) {
-        require(markets[token].isActive, "Market is not active");
+        _requireActiveMarket(token);
         _;
     }
 
@@ -527,6 +527,13 @@ contract LendingProtocol is ReentrancyGuard, Ownable, Pausable, EIP712 {
      */
     function isLiquidatable(address user) public view returns (bool) {
         return getCollateralizationRatio(user) < BASIS_POINTS;
+    }
+
+    /**
+     * @dev Reverts if the token has no market. Kept out of the modifier to reduce bytecode size.
+     */
+    function _requireActiveMarket(address token) internal view {
+        require(markets[token].isActive, "Market is not active");
     }
 
     /**
